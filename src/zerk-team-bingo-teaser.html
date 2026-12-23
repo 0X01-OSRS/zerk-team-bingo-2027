@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zerk Team Bingo — Winter 2027</title>
+  <style>
+    @font-face {
+      font-family: 'RuneScape Plain 11';
+      src: url('assets/RuneScape-Plain-11.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'RuneScape Plain 12';
+      src: url('assets/RuneScape-Plain-12.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'RuneScape Quill';
+      src: url('assets/RuneScape-Quill.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-app: #0D0F12;
+      --bg-board: #14171D;
+      --bg-tile-default: #181B22;
+      --bg-elevated: #1A1E26;
+      --border-subtle: #2A303D;
+      --border-strong: #3B4454;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --font-pixel: 'RuneScape Plain 12', 'RuneScape Plain 11', monospace;
+      --font-quill: 'RuneScape Quill', 'RuneScape Plain 12', serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+      font-weight: normal;
+      font-synthesis-weight: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      line-height: 1.25;
+      overflow-x: hidden;
+      -webkit-font-smoothing: none;
+      font-smooth: never;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    ::selection {
+      background: rgba(168, 85, 247, 0.3);
+      color: #E9D5FF;
+    }
+
+    .page-shell {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .page-shell {
+        padding: 24px;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-board);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Header */
+    .site-header {
+      padding: 24px;
+      text-align: center;
+    }
+
+    .site-title {
+      margin: 0;
+      font-family: var(--font-quill);
+      font-size: 48px;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 640px) {
+      .site-title {
+        font-size: 64px;
+      }
+    }
+
+    .site-subtitle {
+      margin: 6px 0 0;
+      font-size: 16px;
+      letter-spacing: 0.18em;
+      color: var(--text-secondary);
+    }
+
+    /* Bingo Banner */
+    .bingo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(168, 85, 247, 0.2), rgba(245, 158, 11, 0.15));
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    .bingo-banner.is-hidden {
+      display: none;
+    }
+
+    .bingo-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bingo-tag {
+      padding: 2px 8px;
+      background: #FBBF24;
+      color: var(--bg-app);
+      font-size: 16px;
+    }
+
+    .bingo-banner-title {
+      margin: 0;
+      font-size: 16px;
+      color: #FCD34D;
+    }
+
+    .bingo-banner-desc {
+      margin: 0;
+      font-size: 16px;
+      color: rgba(241, 245, 249, 0.82);
+    }
+
+    .bingo-bonus-pill {
+      padding: 2px 8px;
+      background: rgba(251, 191, 36, 0.2);
+      color: #FCD34D;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      font-size: 16px;
+      white-space: nowrap;
+    }
+
+    /* Board */
+    .board-panel {
+      padding: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .board-panel {
+        padding: 24px;
+      }
+    }
+
+    .board-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      min-width: 760px;
+    }
+
+    .col-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(13, 15, 18, 0.5);
+    }
+
+    .col-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .col-pts {
+      padding: 2px 6px;
+      font-size: 16px;
+    }
+
+    .col-header-bottom {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .col-name {
+      margin: 0;
+      font-size: 16px;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-count,
+    .col-label {
+      font-size: 16px;
+    }
+
+    .col-count {
+      color: var(--text-secondary);
+    }
+
+    .col-tiles {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Sprite Drop Shadow */
+    img.osrs-sprite {
+      width: 72px;
+      height: auto;
+      object-fit: contain;
+      padding: 8px;
+      backface-visibility: hidden;
+    }
+
+    .osrs-sprite {
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9));
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bingo-tile:hover .osrs-sprite {
+      transform: scale(1.12);
+    }
+
+    /* Full Column Outer Container Frames */
+    .col-box-1 {
+      background-color: #111317;
+      border: 2px solid #3B4048;
+      border-top: 4px solid #7D8590;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .col-box-2 {
+      background:
+        linear-gradient(180deg, #17120F 0%, #100D0B 100%) padding-box,
+        linear-gradient(135deg, #E0B18A 0%, #8B5737 24%, #4A3022 52%, #C18A61 76%, #70452E 100%) border-box;
+      border: 2px solid transparent;
+      border-top-width: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .col-box-3 {
+      background:
+        linear-gradient(180deg, #12151A 0%, #0E1116 100%) padding-box,
+        linear-gradient(135deg, #F1F5F9 0%, #8995A5 24%, #4B5563 52%, #D7DEE8 76%, #687486 100%) border-box;
+      border: 2px solid transparent;
+      border-top-width: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .col-box-4 {
+      background:
+        linear-gradient(180deg, #17140D 0%, #100E09 100%) padding-box,
+        linear-gradient(135deg, #FFF1A8 0%, #C28B20 24%, #6E5014 52%, #FDE68A 76%, #9A6B16 100%) border-box;
+      border: 2px solid transparent;
+      border-top-width: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .col-box-5 {
+      position: relative;
+      background:
+        linear-gradient(180deg, #21132F 0%, #130D1D 55%, #0E0A16 100%) padding-box,
+        linear-gradient(135deg, #F0ABFC 0%, #D8B4FE 16%, #9333EA 38%, #4C1D75 58%, #C084FC 78%, #E879F9 100%) border-box;
+      border: 2px solid transparent;
+      border-top-width: 5px;
+      box-shadow:
+        0 0 30px rgba(168, 85, 247, 0.38),
+        0 0 8px rgba(232, 121, 249, 0.18),
+        inset 0 0 20px rgba(192, 132, 252, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Bingo Tile Base */
+    .bingo-tile {
+      width: 100px;
+      height: 100px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .bingo-tile:focus-visible {
+      outline: 2px solid rgba(192, 132, 252, 0.85);
+      outline-offset: 2px;
+    }
+
+    .tile-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tile-label {
+      font-size: 16px;
+      line-height: 1;
+      color: var(--text-secondary);
+    }
+
+    .bingo-tile.completed::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 10px 10px 0;
+      border-color: transparent currentColor transparent transparent;
+    }
+
+    /* Tier 1–5 */
+    .tier-1 {
+      background-color: #17191E;
+      border: 1px solid #3B4048;
+      color: #7D8590;
+    }
+    .tier-1:hover { background-color: #20232A; border-color: #7D8590; }
+    .tier-1.completed {
+      background-color: #252930;
+      border-color: #7D8590;
+      box-shadow: 0 0 12px rgba(125, 133, 144, 0.28), inset 0 0 10px rgba(125, 133, 144, 0.18);
+    }
+
+    .tier-2 {
+      background-color: #1B1613;
+      border: 1px solid #473326;
+      color: #9A6B4C;
+    }
+    .tier-2:hover { background-color: #241D18; border-color: #9A6B4C; }
+    .tier-2.completed {
+      background-color: #2B1F18;
+      border-color: #9A6B4C;
+      box-shadow: 0 0 10px rgba(154, 107, 76, 0.25), inset 0 0 8px rgba(154, 107, 76, 0.18);
+    }
+
+    .tier-3 {
+      background-color: #181C22;
+      border: 1px solid #525D6E;
+      color: #CBD5E1;
+    }
+    .tier-3:hover { background-color: #222730; border-color: #CBD5E1; }
+    .tier-3.completed {
+      background-color: #2E3642;
+      border-color: #CBD5E1;
+      box-shadow: 0 0 14px rgba(203, 213, 225, 0.3), inset 0 0 10px rgba(203, 213, 225, 0.2);
+    }
+
+    .tier-4 {
+      background-color: #1C1810;
+      border: 1px solid #6E5014;
+      color: #FBBF24;
+    }
+    .tier-4:hover { background-color: #282215; border-color: #FBBF24; }
+    .tier-4.completed {
+      background-color: #3D2D0E;
+      border-color: #FBBF24;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.38), inset 0 0 12px rgba(251, 191, 36, 0.24);
+    }
+
+    .tier-5 {
+      background: linear-gradient(145deg, #29163D 0%, #1A1028 52%, #120C1D 100%);
+      border: 1px solid #C084FC;
+      color: #F5D0FE;
+      box-shadow:
+        0 0 13px rgba(168, 85, 247, 0.3),
+        0 0 3px rgba(232, 121, 249, 0.22),
+        inset 0 1px 0 rgba(240, 171, 252, 0.28),
+        inset 0 0 10px rgba(192, 132, 252, 0.18);
+    }
+    .tier-5:hover {
+      background: linear-gradient(145deg, #38204F 0%, #241433 52%, #180F25 100%);
+      border-color: #F0ABFC;
+      box-shadow:
+        0 0 20px rgba(192, 132, 252, 0.58),
+        0 0 7px rgba(232, 121, 249, 0.28),
+        inset 0 1px 0 rgba(240, 171, 252, 0.38),
+        inset 0 0 12px rgba(192, 132, 252, 0.28);
+    }
+    .tier-5.completed {
+      background: linear-gradient(145deg, #54217D 0%, #35134F 52%, #1E0D31 100%);
+      border: 1px solid #F0ABFC;
+      color: #FCE7F3;
+      box-shadow:
+        0 0 24px rgba(192, 132, 252, 0.68),
+        0 0 9px rgba(232, 121, 249, 0.35),
+        inset 0 1px 0 rgba(240, 171, 252, 0.42),
+        inset 0 0 14px rgba(216, 180, 254, 0.32);
+    }
+
+    @keyframes bingoPulse {
+      0%, 100% { outline-color: rgba(250, 204, 21, 0.85); }
+      50% { outline-color: rgba(250, 204, 21, 0.35); }
+    }
+
+    .bingo-line-member {
+      animation: bingoPulse 2s infinite ease-in-out;
+      outline: 2px solid rgba(250, 204, 21, 0.85);
+      outline-offset: -2px;
+    }
+
+    /* Stats */
+    .stats-panel {
+      padding: 16px;
+    }
+
+    .stats-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .stats-heading {
+      margin: 0;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .stats-live {
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .stat-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .stat-value.is-accent {
+      color: #FBBF24;
+    }
+
+    .stat-denom {
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-app);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #9A6B4C, #CBD5E1, #FBBF24, #C084FC);
+      transition: width 0.3s ease;
+    }
+
+    /* Checklist Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.75);
+      padding: 16px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-board);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-tier {
+      margin: 0;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .modal-title {
+      margin: 4px 0 0;
+      font-size: 32px;
+      color: var(--text-primary);
+    }
+
+    .modal-progress {
+      margin: 4px 0 0;
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost {
+      padding: 4px 10px;
+      font-size: 16px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      color: #FFFFFF;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .checklist-row:hover {
+      border-color: var(--text-muted);
+    }
+
+    .checklist-text {
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .checklist-text.is-done {
+      color: #6EE7B7;
+      text-decoration: line-through;
+    }
+
+    .modal-footer {
+      padding: 0 16px 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-done {
+      padding: 8px 14px;
+      font-size: 16px;
+      background: #20252E;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+    }
+
+    .btn-done:hover {
+      background: var(--border-subtle);
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1160px;
+      width: 100%;
+      margin: 16px auto 0;
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 16px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(42, 48, 61, 0.6);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-app); }
+    ::-webkit-scrollbar-thumb { background: var(--border-subtle); }
+    ::-webkit-scrollbar-thumb:hover { background: #3B4454; }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell">
+    <header class="panel site-header">
+      <h1 class="site-title">Zerk Team Bingo</h1>
+      <p class="site-subtitle">Winter 2027</p>
+    </header>
+
+    <div id="bingo-banner" class="bingo-banner is-hidden">
+      <div class="bingo-banner-left">
+        <span class="bingo-tag">BINGO</span>
+        <div>
+          <p class="bingo-banner-title" id="bingo-banner-title">BINGO ACHIEVED!</p>
+          <p class="bingo-banner-desc" id="bingo-banner-desc">You completed a full line across the board.</p>
+        </div>
+      </div>
+      <span class="bingo-bonus-pill">LINE BONUS</span>
+    </div>
+
+    <main class="panel board-panel">
+      <div class="board-scroll">
+        <div id="bingo-columns-wrapper" class="board-grid"></div>
+      </div>
+    </main>
+
+    <section class="panel stats-panel">
+      <div class="stats-head">
+        <h2 class="stats-heading">Team Progress</h2>
+        <span class="stats-live">LIVE BOARD TOTALS</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Score</span>
+          <div class="stat-value-row">
+            <span id="score-value" class="stat-value">0</span>
+            <span class="stat-denom">/ 35</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Drops</span>
+          <div class="stat-value-row">
+            <span id="tiles-count" class="stat-value">0</span>
+            <span class="stat-denom">/ 35</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-bar" class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Lines</span>
+          <div class="stat-value-row">
+            <span id="bingo-count" class="stat-value is-accent">0</span>
+            <span class="stat-denom">bingos</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="tile-checklist-modal" class="modal-backdrop" onclick="if(event.target === this) closeTileChecklist()">
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="checklist-title">
+        <div class="modal-header">
+          <div>
+            <p id="checklist-tier" class="modal-tier">TIER</p>
+            <h2 id="checklist-title" class="modal-title">Tile checklist</h2>
+            <p id="checklist-progress" class="modal-progress">0 / 0 required items</p>
+          </div>
+          <button onclick="closeTileChecklist()" class="btn-ghost" aria-label="Close checklist">✕</button>
+        </div>
+        <div id="checklist-items" class="modal-body"></div>
+        <div class="modal-footer">
+          <button onclick="closeTileChecklist()" class="btn-done">Done</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    Zerk Team Bingo • Winter 2027
+  </footer>
+
+  <script>
+    const TIERS = [
+      { col: 1, name: 'Stone', points: 1, accent: '#7D8590', badgeBg: 'rgba(125, 133, 144, 0.16)' },
+      { col: 2, name: 'Bronze', points: 1, accent: '#9A6B4C', badgeBg: 'rgba(154, 107, 76, 0.16)' },
+      { col: 3, name: 'Silver', points: 1, accent: '#CBD5E1', badgeBg: 'rgba(203, 213, 225, 0.15)' },
+      { col: 4, name: 'Gold', points: 1, accent: '#FBBF24', badgeBg: 'rgba(251, 191, 36, 0.16)' },
+      { col: 5, name: 'Purple', points: 1, accent: '#C084FC', badgeBg: 'rgba(192, 132, 252, 0.18)' }
+    ];
+
+    const ICONS = {
+      example1: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example2: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example3: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example4: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example5: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example6: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example7: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example8: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example9: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example10: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example11: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example12: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example13: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example14: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example15: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example16: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example17: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example18: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example19: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example20: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example21: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example22: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example23: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example24: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`,
+      example25: `<img src="tile.png" class="osrs-sprite" alt="" decoding="async" />`
+    };
+
+    const BOARD_TILES = [
+      { id: 0, row: 0, col: 1, title: 'example1', icon: 'example1', requiredItems: ['example1'] },
+      { id: 1, row: 0, col: 2, title: 'example2', icon: 'example2', requiredItems: ['example2'] },
+      { id: 2, row: 0, col: 3, title: 'example3', icon: 'example3', requiredItems: ['example3'] },
+      { id: 3, row: 0, col: 4, title: 'example4', icon: 'example4', requiredItems: ['example4'] },
+      { id: 4, row: 0, col: 5, title: 'example5', icon: 'example5', requiredItems: ['example5'] },
+      { id: 5, row: 1, col: 1, title: 'example6', icon: 'example6', requiredItems: ['example6'] },
+      { id: 6, row: 1, col: 2, title: 'example7', icon: 'example7', requiredItems: ['example7'] },
+      { id: 7, row: 1, col: 3, title: 'example8', icon: 'example8', requiredItems: ['example8'] },
+      { id: 8, row: 1, col: 4, title: 'example9', icon: 'example9', requiredItems: ['example9'] },
+      { id: 9, row: 1, col: 5, title: 'example10', icon: 'example10', requiredItems: ['example10'] },
+      { id: 10, row: 2, col: 1, title: 'example11', icon: 'example11', requiredItems: ['example11'] },
+      { id: 11, row: 2, col: 2, title: 'example12', icon: 'example12', requiredItems: ['example12'] },
+      { id: 12, row: 2, col: 3, title: 'example13', icon: 'example13', requiredItems: ['example13'] },
+      { id: 13, row: 2, col: 4, title: 'example14', icon: 'example14', requiredItems: ['example14'] },
+      { id: 14, row: 2, col: 5, title: 'example15', icon: 'example15', requiredItems: ['example15'] },
+      { id: 15, row: 3, col: 1, title: 'example16', icon: 'example16', requiredItems: ['example16'] },
+      { id: 16, row: 3, col: 2, title: 'example17', icon: 'example17', requiredItems: ['example17'] },
+      { id: 17, row: 3, col: 3, title: 'example18', icon: 'example18', requiredItems: ['example18'] },
+      { id: 18, row: 3, col: 4, title: 'example19', icon: 'example19', requiredItems: ['example19'] },
+      { id: 19, row: 3, col: 5, title: 'example20', icon: 'example20', requiredItems: ['example20'] },
+      { id: 20, row: 4, col: 1, title: 'example21', icon: 'example21', requiredItems: ['example21'] },
+      { id: 21, row: 4, col: 2, title: 'example22', icon: 'example22', requiredItems: ['example22'] },
+      { id: 22, row: 4, col: 3, title: 'example23', icon: 'example23', requiredItems: ['example23'] },
+      { id: 23, row: 4, col: 4, title: 'example24', icon: 'example24', requiredItems: ['example24'] },
+      { id: 24, row: 4, col: 5, title: 'example25', icon: 'example25', requiredItems: ['example25'] },
+      ...Array.from({ length: 10 }, (_, i) => ({
+        id: 25 + i,
+        row: 5 + Math.floor(i / 5),
+        col: (i % 5) + 1,
+        title: `example${26 + i}`,
+        icon: `example${(i % 5) + 1}`,
+        requiredItems: [`example${26 + i}`]
+      }))
+    ];
+
+    BOARD_TILES.forEach(tile => {
+      const requiredItems = tile.requiredItems || [tile.title];
+      tile.items = requiredItems.map(name => ({ name, completed: false }));
+      tile.completed = false;
+    });
+
+    const BINGO_LINES = Array.from({ length: 5 }, (_, col) => ({
+      name: `Column ${col + 1}`,
+      indices: BOARD_TILES.filter(t => t.col === col + 1).map(t => t.id)
+    }));
+
+    const tileElements = new Map();
+    const colCountElements = new Map();
+    let boardInitialized = false;
+
+    function getCompletedLines() {
+      return BINGO_LINES.filter(line => line.indices.every(idx => BOARD_TILES[idx].completed));
+    }
+
+    function initBoard() {
+      const wrapper = document.getElementById('bingo-columns-wrapper');
+      const fragment = document.createDocumentFragment();
+
+      TIERS.forEach(tier => {
+        const colTiles = BOARD_TILES.filter(t => t.col === tier.col);
+
+        const colBox = document.createElement('div');
+        colBox.className = `col-box-${tier.col}`;
+
+        const header = document.createElement('div');
+        header.className = 'col-header';
+        header.innerHTML = `
+          <div class="col-header-top">
+            <span class="col-label" style="color: ${tier.accent};">COL ${tier.col}</span>
+            <span class="col-pts" style="background: ${tier.badgeBg}; color: ${tier.accent};">+${tier.points} PT${tier.points > 1 ? 'S' : ''}</span>
+          </div>
+          <div class="col-header-bottom">
+            <h2 class="col-name">${tier.name}</h2>
+            <span class="col-count">0/7</span>
+          </div>
+        `;
+        colCountElements.set(tier.col, header.querySelector('.col-count'));
+
+        const stack = document.createElement('div');
+        stack.className = 'col-tiles';
+
+        colTiles.forEach(tile => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `bingo-tile tier-${tile.col}`;
+          btn.title = '???';
+          btn.style.animationDelay = `-${(tile.id * 137) % 2000}ms`;
+          btn.addEventListener('click', () => toggleTile(tile.id));
+          btn.innerHTML = `
+            <span class="tile-inner">
+              ${ICONS[tile.icon]}
+              <span class="tile-label">???</span>
+            </span>
+          `;
+          tileElements.set(tile.id, btn);
+          stack.appendChild(btn);
+        });
+
+        colBox.appendChild(header);
+        colBox.appendChild(stack);
+        fragment.appendChild(colBox);
+      });
+
+      wrapper.replaceChildren(fragment);
+      boardInitialized = true;
+    }
+
+    function renderBoard() {
+      if (!boardInitialized) {
+        initBoard();
+      }
+
+      const completedLines = getCompletedLines();
+      const bingoTileSet = new Set(completedLines.flatMap(l => l.indices));
+
+      TIERS.forEach(tier => {
+        const colTiles = BOARD_TILES.filter(t => t.col === tier.col);
+        const colCompletedCount = colTiles.filter(t => t.completed).length;
+        const countEl = colCountElements.get(tier.col);
+        if (countEl) {
+          countEl.textContent = `${colCompletedCount}/7`;
+        }
+      });
+
+      BOARD_TILES.forEach(tile => {
+        const btn = tileElements.get(tile.id);
+        if (!btn) return;
+
+        const doneItems = tile.items.filter(item => item.completed).length;
+        btn.classList.toggle('completed', tile.completed);
+        btn.classList.toggle('bingo-line-member', bingoTileSet.has(tile.id));
+        btn.setAttribute('aria-label', `???, ${doneItems} of ${tile.items.length} complete`);
+      });
+
+      updateDashboard(completedLines);
+    }
+
+    function updateDashboard(completedLines) {
+      let totalScore = 0;
+      let completedCount = 0;
+
+      BOARD_TILES.forEach(tile => {
+        if (tile.completed) {
+          completedCount++;
+          totalScore += TIERS[tile.col - 1].points;
+        }
+      });
+
+      document.getElementById('score-value').textContent = totalScore;
+      document.getElementById('tiles-count').textContent = completedCount;
+      document.getElementById('progress-bar').style.width = `${(completedCount / 35) * 100}%`;
+      document.getElementById('bingo-count').textContent = completedLines.length;
+
+      const banner = document.getElementById('bingo-banner');
+      if (completedLines.length > 0) {
+        banner.classList.remove('is-hidden');
+        document.getElementById('bingo-banner-title').textContent =
+          `${completedLines.length} BINGO LINE${completedLines.length > 1 ? 'S' : ''} COMPLETED!`;
+        document.getElementById('bingo-banner-desc').textContent =
+          `Active lines: ${completedLines.map(l => l.name).join(' • ')}`;
+      } else {
+        banner.classList.add('is-hidden');
+      }
+    }
+
+    let checklistTileId = null;
+
+    function syncTileCompletion(tile) {
+      tile.completed = tile.items.every(item => item.completed);
+    }
+
+    function toggleTile(id) {
+      const tile = BOARD_TILES[id];
+      if (tile.items.length === 1) {
+        tile.items[0].completed = !tile.items[0].completed;
+        syncTileCompletion(tile);
+        renderBoard();
+      } else {
+        openTileChecklist(id);
+      }
+    }
+
+    function openTileChecklist(id) {
+      checklistTileId = id;
+      const tile = BOARD_TILES[id];
+      const tier = TIERS[tile.col - 1];
+      document.getElementById('checklist-tier').textContent = `${tier.name.toUpperCase()} • +${tier.points} PTS`;
+      document.getElementById('checklist-tier').style.color = tier.accent;
+      document.getElementById('checklist-title').textContent = '???';
+      renderTileChecklist();
+      document.getElementById('tile-checklist-modal').classList.add('is-open');
+    }
+
+    function renderTileChecklist() {
+      const tile = BOARD_TILES[checklistTileId];
+      if (!tile) return;
+      const completed = tile.items.filter(item => item.completed).length;
+      document.getElementById('checklist-progress').textContent = `${completed} / ${tile.items.length} required items`;
+      document.getElementById('checklist-items').innerHTML = tile.items.map((item, index) => `
+        <label class="checklist-row">
+          <input type="checkbox" ${item.completed ? 'checked' : ''} onchange="toggleChecklistItem(${index})">
+          <span class="checklist-text ${item.completed ? 'is-done' : ''}">???</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleChecklistItem(index) {
+      const tile = BOARD_TILES[checklistTileId];
+      tile.items[index].completed = !tile.items[index].completed;
+      syncTileCompletion(tile);
+      renderTileChecklist();
+      renderBoard();
+    }
+
+    function closeTileChecklist() {
+      document.getElementById('tile-checklist-modal').classList.remove('is-open');
+      checklistTileId = null;
+    }
+
+    renderBoard();
+  </script>
+</body>
+
+</html>
